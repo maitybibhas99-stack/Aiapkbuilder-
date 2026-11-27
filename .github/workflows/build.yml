@@ -21,15 +21,19 @@ jobs:
       - name: Unzip project
         run: unzip -q apk-forge-ai.zip -d project
 
+      - name: Show gradle files
+        run: |
+          cd project/companion-android
+          find . -type f -not -path '*/src/*' | sort
+          find . \( -name '*.gradle*' -o -name '*.properties' -o -name '*.toml' \) | while read -r f; do
+            echo "===== $f ====="
+            cat "$f"
+            echo
+          done
+
       - name: Build APK
         run: |
-          FILE=$(find project -name 'settings.gradle*' -not -path '*/node_modules/*' | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "Android Gradle project pawa jayni. ZIP er files:"
-            find project -maxdepth 3 -not -path '*/node_modules*'
-            exit 1
-          fi
-          cd "$(dirname "$FILE")"
+          cd project/companion-android
           if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             bash ./gradlew assembleDebug --stacktrace
           else
@@ -39,5 +43,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk
-          path: project/**/outputs/apk/**/*.apk
+          path: project/companion-android/**/outputs/apk/**/*.apk
           if-no-files-found: error
